@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adviento en Laponia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tierna y juguetona, un regalo de pareja contado como cuento de invierno.
+   IDEA: el calendario de madera en forma de trineo, trasladado a una noche en Laponia.
+   PICTURE: pueblo nevado finlandés con ventanas cálidas, aurora boreal y Papá Noel cruzando la luna con sus renos.
+   COLOUR and TYPE: noche azul profunda, luz dorada de ventana, rojo trineo, aurora turquesa; Mountains of Christmas + Nunito.
+   LAYOUT: escena a lo ancho arriba; debajo, 24 cajones de madera o la tarjeta del día. */
+:root{color-scheme:dark;--bg:#0a1530;--bg2:#10224a;--ink:#f4efe4;--mute:#b9c4d8;--gold:#f4c35a;--red:#d8443b;--aur:#4fe3c1;--wood:#ead6b3;--wood2:#c9ad82;--woodink:#4a3420}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Mountains of Christmas",Georgia,serif;font-weight:700;line-height:1.05;text-wrap:balance}
+.hero{position:relative;height:clamp(300px,52vh,520px);overflow:hidden;background:linear-gradient(#07102a,#1a3560 70%,#24497a)}
+.hero.small{height:clamp(220px,32vh,320px)}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.title{position:absolute;left:0;right:0;top:clamp(14px,4vh,40px);text-align:center;padding:0 16px;z-index:2}
+.title h1{margin:0;font-size:clamp(38px,7vw,64px);color:#fff7e2;text-shadow:0 2px 18px rgba(0,0,0,.45);cursor:default;user-select:none}
+.title p{margin:4px 0 0;color:#dfe8f7;font-weight:600;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+main{max-width:1000px;margin:0 auto;padding:clamp(24px,4vw,48px) max(4vw,16px) 64px;position:relative;z-index:3}
+.status{text-align:center;color:var(--mute);margin:0 0 22px}
+.status b{color:var(--gold)}
+.elf{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:99px;background:#2b5a3f;color:#dff7e8;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;padding:18px;border-radius:22px;background:linear-gradient(#e2cba5,#d4b98e);box-shadow:0 18px 40px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.4)}
+@media(max-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:12px}}
+.door{position:relative;aspect-ratio:1;border:0;border-radius:10px;background:var(--wood);color:var(--woodink);font:inherit;cursor:pointer;box-shadow:0 3px 0 var(--wood2),0 6px 10px rgba(60,35,10,.25);display:grid;place-items:center;transition:transform .15s}
+.door:hover:not(:disabled),.door:focus-visible{transform:translateY(-3px)}
+.door:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.door .num{font-size:clamp(24px,4.5vw,36px)}
+.door svg{position:absolute;inset:8%;width:84%;height:84%;opacity:.55}
+.door .knob{position:absolute;bottom:14%;width:16%;aspect-ratio:1;border-radius:50%;background:#f7ecd7;box-shadow:inset -2px -2px 0 #d8c39c}
+.door:disabled{cursor:default;filter:saturate(.5) brightness(.82)}
+.door.seen{box-shadow:0 3px 0 var(--wood2),0 0 0 3px var(--gold),0 6px 14px rgba(244,195,90,.45)}
+.door.today{box-shadow:0 3px 0 var(--wood2),0 0 0 3px var(--red),0 0 18px rgba(216,68,59,.6)}
+.elfp{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:0 0 18px;padding:12px 16px;border-radius:14px;background:#1d4a35;color:#e3f7ea;font-size:15px}
+.elfp select{min-height:40px;font:inherit;font-size:16px;border-radius:10px;padding:4px 8px;background:#0e2a1e;color:#e3f7ea;border:1px solid #3d7a5a}
+.elfp input{flex:none;min-height:0;width:20px;height:20px;accent-color:var(--gold)}
+.elfp .btn{min-height:40px;padding:6px 14px;color:#e3f7ea;border-color:#3d7a5a}
+.puz{display:block;margin:0 auto 20px;max-width:520px;text-align:center;color:var(--mute);font-size:15px;text-decoration:none;padding:6px 0}.puz:hover span,.puz:focus-visible span{color:var(--ink)}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.pz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:600px){.pz{grid-template-columns:1fr}}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;width:100%;max-width:420px;padding:2px;border-radius:12px;background:#07122c;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.slot{aspect-ratio:1;padding:0;border:2px dashed #34508a;border-radius:6px;background:transparent;cursor:pointer}
+.slot.full{border:0;border-radius:0;background-image:var(--img);cursor:default;animation:pop .35s ease-out}
+.slot:focus-visible,.piece:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.pzc{margin:0 0 10px;color:var(--mute)}.pzc b{color:var(--gold)}
+.tray{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.piece{aspect-ratio:1;padding:0;border:3px solid transparent;border-radius:8px;background-image:var(--img);cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.45);transition:transform .15s}
+.piece.sel{border-color:var(--gold);transform:scale(1.08)}
+.puz b{color:var(--gold)}.segs{display:grid;gap:4px;margin-bottom:6px}
+.segs i{height:10px;border-radius:3px;background:#24365e}.segs i.on{background:var(--gold);box-shadow:0 0 8px rgba(244,195,90,.6)}
+.welcome{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:16px;background:rgba(4,10,26,.72);backdrop-filter:blur(3px);animation:pop .4s ease-out}
+.wcard{width:100%;max-width:560px;max-height:calc(100vh - 32px);overflow:auto;background:linear-gradient(var(--bg2),#0d1c3d);border:1px solid #2a4170;border-radius:22px;padding:clamp(22px,5vw,36px);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.wcard h2{margin:0 0 10px;font-size:clamp(30px,6vw,42px);color:#fff4da}
+.wcard ul{margin:0 0 18px;padding-left:1.2em}.wcard li{margin-bottom:8px}.wcard li::marker{color:var(--gold)}
+.sign{font-family:"Mountains of Christmas",Georgia,serif;font-size:24px;color:var(--gold);margin:0 0 16px}
+.link{background:none;border:0;padding:8px 4px;font:inherit;color:var(--gold);text-decoration:underline;cursor:pointer}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--gold);font-weight:800;text-decoration:none}
+.card{background:linear-gradient(var(--bg2),#0d1c3d);border:1px solid #2a4170;border-radius:22px;padding:clamp(20px,4vw,36px);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.card h2{margin:0 0 4px;font-size:clamp(36px,6vw,52px);color:#fff4da}
+.tag{display:inline-block;padding:3px 12px;border-radius:99px;font-size:14px;font-weight:800;margin-bottom:14px}
+.t-Elige{background:#1f4f86;color:#d8e9ff}.t-Recuerdo{background:#5a3b86;color:#efe3ff}.t-Navideño{background:#1d6150;color:#d9fff3}.t-Final{background:var(--red);color:#fff}
+.lead{font-size:clamp(18px,2.4vw,21px);margin:0 0 18px;max-width:60ch}
+.choose{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}
+@media(max-width:520px){.choose{grid-template-columns:1fr}}
+.pick{min-height:120px;border-radius:18px;border:2px solid transparent;font:inherit;cursor:pointer;padding:18px;text-align:left;color:var(--ink);transition:transform .15s}
+.pick:hover,.pick:focus-visible{transform:translateY(-3px);border-color:var(--gold);outline:none}
+.pick b{display:block;font-family:"Mountains of Christmas",Georgia,serif;font-size:32px;line-height:1.1}
+.pick span{color:var(--mute);font-size:15px}
+.p-reto{background:linear-gradient(135deg,#8d2620,#c3473c)}.p-acert{background:linear-gradient(135deg,#14506a,#1f7d86)}
+.p-reto span,.p-acert span{color:#f3e6e2}
+.box{background:#0a1838;border-radius:16px;padding:18px 20px;margin:6px 0 16px;font-size:clamp(18px,2.4vw,21px)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input{flex:1 1 220px;min-height:48px;font:inherit;font-size:16px;padding:10px 14px;border-radius:12px;border:2px solid #34508a;background:#0e1f45;color:var(--ink)}
+input:focus{outline:none;border-color:var(--gold)}
+.btn{min-height:48px;padding:10px 20px;border-radius:12px;border:0;font:inherit;font-weight:800;cursor:pointer;background:var(--gold);color:#3a2605}
+.btn.ghost{background:transparent;color:var(--mute);border:2px solid #34508a}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.msg{min-height:1.6em;margin:10px 0 0;font-weight:700}
+.msg.no{color:#ffb4a8}.msg.ok{color:var(--aur)}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.ticket{margin-top:20px;padding:18px 22px;border:2px dashed var(--gold);border-radius:16px;background:rgba(244,195,90,.1);animation:pop .5s ease-out}
+.ticket small{display:block;color:var(--gold);font-weight:800;font-size:14px}
+.ticket strong{font-size:clamp(20px,3vw,26px)}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.locked{text-align:center;padding:10px 0}
+.locked .big{font-family:"Mountains of Christmas",Georgia,serif;font-size:clamp(40px,8vw,64px);color:var(--gold);line-height:1}
+.note{color:var(--mute);font-size:14px;text-align:center;margin-top:28px}
+.flight{animation:fly 26s linear infinite}
+.bob{animation:bob 1.6s ease-in-out infinite}
+.aur{animation:glow 9s ease-in-out infinite alternate}
+.smoke circle{animation:smoke 5s linear infinite;opacity:0}
+@keyframes fly{from{transform:translate(-520px,170px)}to{transform:translate(1400px,30px)}}
+@keyframes bob{50%{transform:translateY(-7px)}}
+@keyframes glow{from{opacity:.45;transform:translateX(-20px)}to{opacity:.9;transform:translateX(20px)}}
+@keyframes smoke{0%{opacity:.5;transform:translate(0,0)}100%{opacity:0;transform:translate(14px,-46px) scale(2.2)}}
+@media(prefers-reduced-motion:reduce){.flight,.bob,.aur,.smoke circle,.ticket{animation:none}.flight{transform:translate(520px,70px)}#snow{display:none}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<header class="hero" id="hero">
+  <svg viewBox="0 0 1200 520" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Noche nevada en Laponia: aurora boreal, Papá Noel en su trineo tirado por renos cruzando la luna y un pueblo de cabañas con las ventanas encendidas">
+    <defs>
+      <radialGradient id="moonG"><stop offset="0" stop-color="#fffbe9"/><stop offset=".55" stop-color="#fff0c4"/><stop offset="1" stop-color="#fff0c4" stop-opacity="0"/></radialGradient>
+      <linearGradient id="a1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fe3c1" stop-opacity="0"/><stop offset=".5" stop-color="#4fe3c1" stop-opacity=".55"/><stop offset="1" stop-color="#7d6bff" stop-opacity="0"/></linearGradient>
+      <linearGradient id="snowG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f8fc"/><stop offset="1" stop-color="#b8cbe0"/></linearGradient>
+      <linearGradient id="snowFar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb6d2"/><stop offset="1" stop-color="#6f8db2"/></linearGradient>
+      <radialGradient id="win"><stop offset="0" stop-color="#ffe7a0"/><stop offset="1" stop-color="#f0a23a"/></radialGradient>
+      <filter id="blur"><feGaussianBlur stdDeviation="14"/></filter>
+      <filter id="halo"><feGaussianBlur stdDeviation="6"/></filter>
+      <symbol id="pine" viewBox="0 0 60 110" overflow="visible">
+        <rect x="26" y="92" width="8" height="18" fill="#3b2a1e"/>
+        <path d="M30 0 L52 40 L42 40 L58 70 L46 70 L60 96 L0 96 L14 70 L2 70 L18 40 L8 40Z" fill="#14384a"/>
+        <path d="M30 0 L40 18 L34 16 L30 22 L25 16 L20 18Z M18 40 L42 40 L36 46 L30 42 L24 47Z M14 70 L46 70 L40 76 L30 72 L21 77Z" fill="#eef5fb"/>
+        <path d="M30 0 L60 96 L30 96Z" fill="#0b2636" opacity=".45"/>
+      </symbol>
+      <symbol id="cabin" viewBox="0 0 140 120" overflow="visible">
+        <rect x="88" y="10" width="14" height="36" fill="#5a2c1a"/>
+        <g class="smoke"><circle cx="95" cy="6" r="6" fill="#dfe8f3"/><circle cx="95" cy="6" r="6" fill="#dfe8f3" style="animation-delay:1.7s"/><circle cx="95" cy="6" r="6" fill="#dfe8f3" style="animation-delay:3.4s"/></g>
+        <rect x="14" y="50" width="112" height="70" fill="#8a3a22"/>
+        <rect x="70" y="50" width="56" height="70" fill="#6c2b18"/>
+        <path d="M14 62 H126 M14 76 H126 M14 90 H126 M14 104 H126" stroke="#6a2a16" stroke-width="2"/>
+        <path d="M0 56 L70 6 L140 56 L128 60 L70 20 L12 60Z" fill="#f4f8fc"/>
+        <path d="M70 6 L140 56 L128 60 L70 20Z" fill="#c9d8e8"/>
+        <circle cx="44" cy="80" r="26" fill="#ffc35a" opacity=".35" filter="url(#halo)"/>
+        <rect x="30" y="68" width="28" height="24" rx="2" fill="url(#win)"/>
+        <path d="M44 68 V92 M30 80 H58" stroke="#6a2a16" stroke-width="3"/>
+        <rect x="86" y="80" width="22" height="40" rx="2" fill="#4a1e10"/>
+        <circle cx="103" cy="101" r="2" fill="#f4c35a"/>
+      </symbol>
+      <symbol id="deer" viewBox="0 0 90 64" overflow="visible">
+        <g stroke="#6b4029" stroke-width="4.5" stroke-linecap="round">
+          <path d="M58 38 L70 50 M52 40 L60 56 M28 40 L16 48 M32 41 L24 56"/>
+        </g>
+        <ellipse cx="18" cy="27" rx="6" ry="4" fill="#f3ead9"/>
+        <ellipse cx="40" cy="32" rx="24" ry="11" fill="#9a6440"/>
+        <ellipse cx="40" cy="37" rx="18" ry="5" fill="#c99a6e"/>
+        <path d="M54 30 L62 10 L72 12 L64 34Z" fill="#9a6440"/>
+        <ellipse cx="72" cy="11" rx="10" ry="6" fill="#9a6440"/>
+        <circle cx="81" cy="12" r="3" fill="#2a1a10"/>
+        <circle cx="72" cy="9" r="1.5" fill="#1a0f08"/>
+        <path d="M64 6 L59 2" stroke="#7d4e30" stroke-width="4" stroke-linecap="round"/>
+        <g stroke="#e2c497" stroke-width="2.6" stroke-linecap="round" fill="none">
+          <path d="M67 5 L60 -10 M63 -2 L55 -4 M61 -7 L63 -15"/>
+          <path d="M71 4 L74 -12 M73 -4 L80 -8 M74 -10 L70 -17"/>
+        </g>
+        <path d="M30 22 Q42 28 58 25" stroke="#d8443b" stroke-width="4" fill="none"/>
+        <circle cx="44" cy="27" r="2.5" fill="#f4c35a"/>
+      </symbol>
+    </defs>
+    <g id="stars"></g>
+    <g class="aur" filter="url(#blur)">
+      <path d="M-50 150 C200 40 380 210 620 90 S1000 30 1260 140 L1260 220 C1000 120 820 230 600 170 S200 150 -50 240Z" fill="url(#a1)"/>
+      <path d="M100 60 C300 10 500 120 700 40 S1050 10 1200 70 L1200 120 C1000 70 860 150 680 100 S300 70 100 130Z" fill="url(#a1)" opacity=".7"/>
+    </g>
+    <circle cx="930" cy="120" r="120" fill="url(#moonG)" opacity=".45"/>
+    <circle cx="930" cy="120" r="56" fill="#fff6dc"/>
+    <circle cx="912" cy="108" r="9" fill="#f1e3bd"/><circle cx="946" cy="138" r="6" fill="#f1e3bd"/>
+    <g class="flight">
+      <g class="bob">
+        <path d="M118 52 L180 66 M206 52 L262 66 M290 52 L345 66" stroke="#f4c35a" stroke-width="1.5" fill="none" opacity=".8"/>
+        <use href="#deer" x="0" y="0" width="90" height="64" transform="translate(340 30)"/>
+        <use href="#deer" x="0" y="0" width="90" height="64" transform="translate(258 36)"/>
+        <use href="#deer" x="0" y="0" width="90" height="64" transform="translate(176 30)"/>
+        <ellipse cx="60" cy="38" rx="26" ry="20" fill="#7a4a2a"/>
+        <circle cx="92" cy="30" r="16" fill="#d8443b"/>
+        <circle cx="100" cy="14" r="9" fill="#f6d2b4"/>
+        <path d="M92 16 Q100 34 110 16 Q106 28 100 30 Q94 28 92 16Z" fill="#fff"/>
+        <path d="M90 10 Q98 -8 116 2 L108 10Z" fill="#d8443b"/><circle cx="117" cy="2" r="4" fill="#fff"/>
+        <path d="M90 10 H110" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+        <path d="M30 40 Q30 66 56 66 H116 Q132 66 136 46 H124 Q118 54 108 54 H60 Q46 54 46 38Z" fill="#c2342c"/>
+        <path d="M30 40 Q30 66 56 66 H116" stroke="#8f211b" stroke-width="3" fill="none"/>
+        <path d="M26 76 H122 Q142 76 144 60" stroke="#f4c35a" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M60 66 V76 M104 66 V76" stroke="#f4c35a" stroke-width="3"/>
+        <path d="M124 46 L176 44" stroke="#f4c35a" stroke-width="1.5"/>
+      </g>
+    </g>
+    <path d="M0 330 Q150 270 320 310 T640 290 T960 300 T1200 280 V520 H0Z" fill="url(#snowFar)"/>
+    <g id="farTrees"></g>
+    <path d="M0 390 Q200 340 420 380 T820 370 T1200 360 V520 H0Z" fill="url(#snowG)"/>
+    <use href="#cabin" x="170" y="300" width="140" height="120"/>
+    <use href="#cabin" x="760" y="292" width="170" height="146"/>
+    <use href="#cabin" x="980" y="320" width="110" height="94"/>
+    <g id="nearTrees"></g>
+    <path d="M0 460 Q300 420 600 450 T1200 440 V520 H0Z" fill="#f6f9fd"/>
+  </svg>
+  <div class="title">
+    <h1 id="ttl">Adviento en Laponia</h1>
+    <p id="sub">Un cajón cada día hasta Nochebuena</p>
+  </div>
+</header>
+<main id="app"></main>
+
+<script>
+{
+const YEAR = 2026;
+// ===== CONTENIDO: edita aquí los textos de cada día =====
+// t: tipo · reto · acert (acertijo) · sol (respuestas válidas; todas:true exige todas) · juez:true = lo compruebas tú · msg (días sin elección)
+// Días Elige: al ganar, sobre del día con piezas del puzzle del regalo · premio: lo que se muestra los demás días
+const CHOC = 'Chocolate extra: coge uno de la bolsa de chocolates';
+// Imagen del regalo para el puzzle (vertical 3:4). Vacío = imagen provisional.
+const REGALO_IMG = '';
+const DIAS = [
+ {t:"Elige",reto:"Bailamos juntos «Perfect» de Ed Sheeran, abrazados y despacio, de principio a fin. Ganas en cuanto acabe la canción.",acert:"Adivina la película navideña: 🏠👦✈️👨‍👩‍👧‍👦❌",sol:["solo en casa", "home alone"],premio:CHOC},
+ {t:"Elige",reto:"Karaoke: pongo en YouTube la versión karaoke de una canción de Morat (la eliges tú) y la cantas entera leyendo la letra en pantalla. Vale desafinar; no vale parar.",acert:"Adivina la canción de 2007 (Rihanna): ☔",sol:["umbrella"],premio:CHOC},
+ {t:"Recuerdo",msg:"Hoy toca mirar atrás. Busca en la bolsa el sobre del día 3: dentro está nuestra primera foto juntos. Tráemela y te cuento lo que sentí ese día.",premio:CHOC},
+ {t:"Navideño",msg:"Esta noche nos vamos al concierto de Navidad en la Basílica de la Mercè. Abrígate bien y prepárate para disfrutar.",premio:CHOC},
+ {t:"Elige",reto:"Tú imitas a Dani Martín cantando una canción de El Canto del Loco que elijas en secreto: voz, gestos y actitud. Yo tengo que adivinar cuál es; si acierto en menos de un minuto, ganas.",acert:"Ordena las letras y descubre tres artistas de los 2000: KASHIRA · SABBIL · LARAMA",sol:["shakira", "bisbal", "amaral"],todas:true,premio:CHOC},
+ {t:"Elige",reto:"Tú eliges en secreto la portada de un disco de los 2000 y la recreas en una foto con lo que haya en casa. Si yo adivino qué disco es, ganas.",acert:"Adivina la película de Disney: ❄️👭⛄🏰",sol:["frozen"],premio:CHOC},
+ {t:"Recuerdo",msg:"Viaje al pasado: en la bolsa, el sobre del día 7 guarda una foto de nuestro viaje favorito. Esta noche te cuento por qué es mi recuerdo preferido.",premio:CHOC},
+ {t:"Navideño",msg:"Festivo con plan: desayuno navideño sin prisas y escribimos juntos la carta a los Reyes Magos. Tres deseos cada uno, y nos la guardamos.",premio:CHOC},
+ {t:"Elige",reto:"Crea en Spotify la playlist de nuestra Navidad: diez canciones de Morat, Ed Sheeran, Oques Grasses, Dani Martín… y algún villancico. Ganas en cuanto me la compartas: será la banda sonora de los próximos retos.",acert:"Descifra la película navideña (A=1, B=2… sin Ñ): 5 · 12 · 7 · 18 · 9 · 14 · 3 · 8",sol:["grinch"],premio:CHOC},
+ {t:"Elige",reto:"Tú tarareas, sin decir ni una palabra, tres canciones de Ed Sheeran o de Morat que elijas en secreto. Yo tengo que adivinarlas; si acierto al menos dos, ganas.",acert:"Adivina la película navideña: 🇬🇧💘🎄 (pista: el primer ministro baila por Downing Street)",sol:["love actually"],premio:CHOC},
+ {t:"Recuerdo",msg:"Hoy suena la canción que nos une. Ponla, y te cuento por qué es la nuestra.",premio:CHOC},
+ {t:"Navideño",msg:"Plan de sábado: paseo para ver las luces de Navidad y chocolate con churros. Abrígate bien.",premio:CHOC},
+ {t:"Elige",reto:"Pasteleros por un día: hacemos juntos galletas con la receta que te he preparado. Mientras se hornean, pones tu canción favorita de Oques Grasses y me la bailas. Ganas cuando salgan del horno.",acert:"Adivina la película navideña: 🏡🔁✈️ (dos chicas se cambian la casa por Navidad)",sol:["holiday", "vacaciones"],premio:CHOC},
+ {t:"Elige",reto:"Dedícame una canción de Morat: elige la que más te recuerde a nosotros, ponla y dime en una frase por qué. Ganas en cuanto empiece a sonar.",acert:"Adivina la canción de 2008 (Lady Gaga): 🃏😐",sol:["poker face"],premio:CHOC},
+ {t:"Recuerdo",msg:"Ponte los cascos: hoy te toca escuchar lo que pensé la primera vez que te vi.",premio:CHOC},
+ {t:"Elige",reto:"Te vendo los ojos y envuelves un regalo (caja, papel y cinta) mientras suena «Shape of You» de Ed Sheeran. Ganas si terminas antes de que acabe la canción.",acert:"Adivina el grupo español de los 2000: 👂 + 🎨🌻 (el pintor de los girasoles)",sol:["van gogh"],premio:CHOC},
+ {t:"Navideño",msg:"Noche de peli navideña con manta. Te propongo tres; tú eliges.",premio:"Chocolate extra de la bolsa de chocolates + palomitas"},
+ {t:"Elige",reto:"En la cocina te he dejado todo lo necesario (chocolate, leche, nata, canela…). Prepárame un chocolate caliente a tu estilo y ponle el nombre de una canción de Dani Martín. Ganas si me lo bebo entero.",acert:"Adivina la canción de 2003 (Beyoncé): 🤪❤️",sol:["crazy in love"],premio:CHOC},
+ {t:"Navideño",msg:"Sábado de mercadillo navideño o de patinaje sobre hielo. Tú decides cuál.",premio:CHOC},
+ {t:"Recuerdo",msg:"Hoy hay gente que te quiere con un mensaje para ti: mira los vídeos que te han grabado.",premio:CHOC},
+ {t:"Elige",reto:"Adivina la canción: te pongo los 10 primeros segundos de cinco canciones (Morat, Ed Sheeran, Oques Grasses, Dani Martín…). Tienes que decir el título o el artista. Con cuatro aciertos, ganas.",acert:"Adivina nuestra peli navideña favorita: 📮✉️🎅❄️ (un cartero, un pueblo helado y un juguetero solitario)",sol:["klaus"],premio:CHOC},
+ {t:"Navideño",msg:"Día de la Lotería. En la bolsa, el sobre del día 22 guarda un décimo a medias entre los dos. Vemos el sorteo y cruzamos los dedos.",premio:"Chocolate extra de la bolsa de chocolates + medio décimo de suerte"},
+ {t:"Recuerdo",msg:"Hoy no hay pantalla que valga: en la bolsa, el sobre del día 23 guarda una carta escrita a mano para ti.",premio:CHOC},
+ {t:"Final",msg:"¡Feliz Nochebuena! Hoy consigues la última pieza: completa el puzzle y gana la caja sorpresa. Y para encontrar tu regalo de Navidad, empieza la búsqueda del tesoro: la primera pista está donde tomamos el café cada mañana.",premio:"La última pieza del puzzle"}
+];
+// ===== fin del contenido =====
+
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+
+let st = {seen:{}, choice:{}, won:{}, placed:{}};
+try { st = Object.assign(st, JSON.parse(localStorage.getItem('adviento26') || '{}')); } catch(e) {}
+const save = () => { try { localStorage.setItem('adviento26', JSON.stringify(st)); } catch(e) {} };
+// Modo elfo (pruebas): panel, fecha simulada y "abrir todos". Solo vive en esta pestaña.
+let elf = false, all = false, fake = '';
+try { elf = sessionStorage.getItem('elfo') === '1'; all = sessionStorage.getItem('todos') === '1'; fake = sessionStorage.getItem('fecha') || ''; } catch(e) {}
+const ss = (k,v) => { try { sessionStorage.setItem(k, v); } catch(e) {} };
+
+const realToday = () => new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid'}).format(new Date());
+const today = () => (elf && fake) || realToday();
+const dayStr = d => `${YEAR}-12-${String(d).padStart(2,'0')}`;
+const isOpen = d => (elf && all) || today() >= dayStr(d);
+const daysUntil = d => Math.round((Date.parse(dayStr(d)) - Date.parse(today())) / 864e5);
+
+const STAR = '<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#4a3420"><path id="s" d="M18 8l3 7 7 .5-5.5 4.5 2 7-6.5-4-6.5 4 2-7L8 15.5l7-.5z"/><use href="#s" x="64"/><use href="#s" y="64"/><use href="#s" x="64" y="64"/></g></svg>';
+
+function home(){
+  $('#hero').classList.remove('small');
+  const t = today(); let status;
+  if (t < dayStr(1)) status = `El calendario se abre el 1 de diciembre. Faltan <b>${daysUntil(1)} días</b>.`;
+  else if (t > dayStr(24)) status = '¡Feliz Navidad! Todos los cajones están abiertos.';
+  else { const n = daysUntil(24); status = n === 0 ? '<b>¡Hoy es Nochebuena!</b>' : `Faltan <b>${n} ${n === 1 ? 'día' : 'días'}</b> para Nochebuena.`; }
+  const doors = DIAS.map((x,i) => {
+    const d = i+1, open = isOpen(d), cls = ['door', st.seen[d] ? 'seen' : '', t === dayStr(d) ? 'today' : ''].join(' ');
+    return `<button class="${cls}" data-d="${d}" ${open ? '' : 'disabled'} aria-label="Día ${d}${open ? '' : ', todavía cerrado'}">${STAR}<span class="num">${d}</span><span class="knob"></span></button>`;
+  }).join('');
+  const opts = ['<option value="">Fecha real</option>', `<option value="${YEAR}-11-30">30 de noviembre</option>`]
+    .concat(Array.from({length:25}, (_,i) => `<option value="${dayStr(i+1)}">${i+1} de diciembre</option>`))
+    .join('').replace(`value="${fake}"`, `value="${fake}" selected`);
+  const panel = elf ? `<div class="elfp"><strong>Modo elfo</strong> · solo en esta pestaña
+    <label>Simular hoy <select id="fd">${opts}</select></label>
+    <label><input type="checkbox" id="all" ${all ? 'checked' : ''}> Abrir todos</label>
+    <button class="btn ghost" id="reset">Borrar progreso</button></div>` : '';
+  app.innerHTML = `${panel}<p class="status">${status}</p>${today() >= dayStr(1) ? bar() : ''}<div class="grid">${doors}</div>
+  <p class="note">Cada día se abre un cajón nuevo. <button class="link" id="how">¿Cómo funciona?</button></p>`;
+  app.querySelectorAll('.door:not(:disabled)').forEach(b => b.onclick = () => { location.hash = 'dia-' + b.dataset.d; });
+  $('#how').onclick = welcome;
+  if (elf) {
+    $('#fd').onchange = e => { fake = e.target.value; ss('fecha', fake); home(); };
+    $('#all').onchange = e => { all = e.target.checked; ss('todos', all ? '1' : '0'); home(); };
+    const r = $('#reset'); let armed = false;
+    r.onclick = () => {
+      if (!armed) { armed = true; r.textContent = '¿Seguro? Pulsa otra vez'; return; }
+      st = {seen:{}, choice:{}, won:{}, placed:{}}; save(); home();
+    };
+  }
+}
+
+const PUZ = DIAS.map((x,i) => x.t === 'Elige' ? i+1 : 0).filter(Boolean);
+const won = () => PUZ.filter(d => st.won[d]).length;
+const NP = PUZ.length + 1, COLS = 3, ROWS = Math.ceil(NP / COLS);
+const ORDER = NP === 12 ? [0,2,9,11,3,5,6,8,1,10,7,4] : [...Array(NP).keys()];
+const unlocked = () => ORDER.slice(0, won() + (st.seen[24] ? 1 : 0));
+const PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07102a"/><stop offset=".6" stop-color="#1a3560"/><stop offset="1" stop-color="#2b5585"/></linearGradient><linearGradient id="a" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4fe3c1" stop-opacity="0"/><stop offset=".5" stop-color="#4fe3c1" stop-opacity=".6"/><stop offset="1" stop-color="#7d6bff" stop-opacity="0"/></linearGradient><radialGradient id="glow"><stop offset="0" stop-color="#ffe7a0" stop-opacity=".7"/><stop offset="1" stop-color="#ffe7a0" stop-opacity="0"/></radialGradient></defs><rect width="600" height="800" fill="url(#g)"/><path d="M-20 200 C150 90 300 260 450 150 S620 120 640 170 L640 230 C520 180 420 300 280 240 S80 230 -20 300Z" fill="url(#a)"/><g fill="#fff"><circle cx="60" cy="60" r="3"/><circle cx="520" cy="90" r="2.5"/><circle cx="300" cy="40" r="2"/><circle cx="160" cy="300" r="2"/><circle cx="470" cy="330" r="2.5"/><circle cx="40" cy="420" r="2"/><circle cx="560" cy="460" r="2"/></g><text x="300" y="130" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="60" fill="#fff4da">¡Premio bonus!</text><ellipse cx="300" cy="680" rx="330" ry="90" fill="#eef4fa"/><circle cx="300" cy="430" r="220" fill="url(#glow)"/><rect x="170" y="400" width="260" height="210" rx="10" fill="#c2342c"/><rect x="170" y="400" width="130" height="210" fill="#d8443b"/><rect x="150" y="345" width="300" height="70" rx="10" fill="#e5564c"/><rect x="280" y="345" width="40" height="265" fill="#f4c35a"/><path d="M300 345 C230 250 150 290 210 342 Z M300 345 C370 250 450 290 390 342 Z" fill="#f4c35a"/><circle cx="300" cy="340" r="16" fill="#e2ab3a"/><text x="300" y="520" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="90" fill="#fff4da">?</text><text x="300" y="730" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="64" fill="#8f211b">Caja sorpresa</text></svg>`);
+const IMG = REGALO_IMG || PLACEHOLDER;
+const paint = el => { const i = +el.dataset.i; el.style.backgroundSize = `${COLS*100}% ${ROWS*100}%`; el.style.backgroundPosition = `${(i%COLS)/(COLS-1)*100}% ${Math.floor(i/COLS)/(ROWS-1)*100}%`; };
+function bar(){
+  const n = unlocked().length;
+  return `<a class="puz" href="#puzzle"><div class="segs" style="grid-template-columns:repeat(${NP},1fr)">${Array.from({length:NP}, (_,k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</div><span>Puzzle de la caja sorpresa: <b>${n} de ${NP}</b> piezas · Ver puzzle →</span></a>`;
+}
+function reward(d){
+  const x = DIAS[d-1];
+  if (x.t === 'Elige') return `<div class="ticket"><small>¡Conseguido!</small><strong>Has ganado una pieza del puzzle</strong><p style="margin:6px 0 14px">Cuando completes el puzzle, ganarás una caja sorpresa.</p><a class="btn" href="#puzzle">Colocar la pieza</a></div>`;
+  if (x.t === 'Final') return `<div class="ticket"><small>Tu premio de hoy</small><strong>${esc(x.premio)}</strong><p style="margin:6px 0 14px"></p><a class="btn" href="#puzzle">Completar el puzzle</a></div>`;
+  return `<div class="ticket"><small>Tu premio de hoy</small><strong>${esc(x.premio)}</strong></div>`;
+}
+
+function puzzle(){
+  $('#hero').classList.add('small');
+  const un = unlocked(), pl = st.placed || (st.placed = {});
+  const nPl = un.filter(i => pl[i]).length, done = nPl === NP;
+  const tray = un.filter(i => !pl[i]).sort((a,b) => (a*7+3)%13 - (b*7+3)%13);
+  const lead = done ? '¡Puzzle completo! Has ganado la caja sorpresa: ve a pedírmela.'
+    : !un.length ? 'Todavía no tienes piezas. Gana tu primer reto o acertijo y aparecerá aquí.'
+    : !tray.length ? 'Has colocado todas las piezas que tienes. Gana más retos y acertijos para seguir.'
+    : 'Toca una pieza y después el hueco donde crees que va.';
+  app.innerHTML = `<a class="back" href="#">← Todos los cajones</a><article class="card"><span class="tag t-Final">Puzzle</span><h2>El puzzle de la caja sorpresa</h2><p class="lead">${lead}</p>
+  <div class="pz" id="pz"><div class="board">${Array.from({length:NP}, (_,i) => `<button class="slot ${pl[i] ? 'full' : ''}" data-i="${i}" aria-label="Hueco ${i+1}${pl[i] ? ', ocupado' : ''}"></button>`).join('')}</div>
+  <div><p class="pzc">Colocadas: <b>${nPl}</b> de ${NP}${tray.length ? ` · Por colocar: ${tray.length}` : ''}</p><div class="tray">${tray.map(i => `<button class="piece" data-i="${i}" aria-label="Pieza"></button>`).join('')}</div><p class="msg" id="pm" aria-live="polite"></p></div></div></article>`;
+  $('#pz').style.setProperty('--img', `url("${IMG}")`);
+  app.querySelectorAll('.slot.full,.piece').forEach(paint);
+  let sel = null; const pm = $('#pm');
+  app.querySelectorAll('.piece').forEach(b => b.onclick = () => {
+    app.querySelectorAll('.piece').forEach(x => x.classList.remove('sel'));
+    sel = b; b.classList.add('sel'); pm.className = 'msg'; pm.textContent = 'Ahora toca su hueco en el tablero.';
+  });
+  app.querySelectorAll('.slot:not(.full)').forEach(sl => sl.onclick = () => {
+    if (!sel) { pm.className = 'msg'; pm.textContent = 'Primero elige una pieza.'; return; }
+    if (sl.dataset.i === sel.dataset.i) {
+      pl[sel.dataset.i] = 1; save(); puzzle();
+      if (un.filter(i => pl[i]).length === NP) burst();
+    } else {
+      sel.classList.remove('shake'); void sel.offsetWidth; sel.classList.add('shake');
+      pm.className = 'msg no'; pm.textContent = 'Ahí no va. Prueba en otro hueco.';
+    }
+  });
+}
+
+function day(d){
+  $('#hero').classList.add('small');
+  const x = DIAS[d-1];
+  let body;
+  if (!isOpen(d)) {
+    const n = daysUntil(d);
+    body = `<div class="locked"><div class="big">${n}</div><p class="lead" style="margin:8px auto">${n === 1 ? 'día' : 'días'} para abrir este cajón. Papá Noel aún está preparando lo de dentro.</p><p style="color:var(--mute)">Vuelve el ${d} de diciembre.</p></div>`;
+  } else {
+    st.seen[d] = 1; save();
+    if (x.t !== 'Elige') body = `<p class="lead">${esc(x.msg)}</p>${reward(d)}`;
+    else {
+      const c = st.choice[d];
+      if (!c) body = `<p class="lead">Hoy eliges tú. Si lo consigues, ganas una pieza del puzzle. Complétalo y ganarás una caja sorpresa. Solo puedes escoger una opción, así que piénsalo bien.</p>
+        <div class="choose"><button class="pick p-reto" data-c="reto"><b>Reto</b><span>Algo que hacer, ahora o hoy</span></button>
+        <button class="pick p-acert" data-c="acert"><b>Acertijo</b><span>Algo que resolver</span></button></div>`;
+      else if (c === 'reto') body = `<p style="color:var(--mute);margin:0 0 6px">Has elegido el reto:</p><div class="box">${esc(x.reto)}</div>
+        ${st.won[d] ? reward(d) : '<button class="btn" id="done">¡Reto cumplido!</button>'}`;
+      else body = `<p style="color:var(--mute);margin:0 0 6px">Has elegido el acertijo:</p><div class="box">${esc(x.acert)}</div>
+        ${st.won[d] ? reward(d) : x.juez ? '<p>Dime la respuesta en voz alta. Si aciertas, pulsa el botón.</p><button class="btn" id="done">¡He acertado!</button>'
+        : `<form class="row" id="f"><input id="ans" autocomplete="off" placeholder="Tu respuesta" aria-label="Tu respuesta"><button class="btn">Comprobar</button></form><p class="msg" id="m" aria-live="polite"></p>`}`;
+    }
+  }
+  app.innerHTML = `<a class="back" href="#">← Todos los cajones</a><article class="card"><span class="tag t-${x.t}">${x.t === 'Elige' ? 'Reto o acertijo' : x.t}</span><h2>${d} de diciembre</h2>${body}</article>`;
+  app.querySelectorAll('.pick').forEach(b => b.onclick = () => { st.choice[d] = b.dataset.c; save(); day(d); });
+  const done = $('#done'); if (done) done.onclick = () => win(d);
+  const f = $('#f');
+  if (f) { let tries = 0; f.onsubmit = e => {
+    e.preventDefault(); const a = norm($('#ans').value); if (!a) return;
+    const hit = x.todas ? x.sol.every(s => a.includes(s)) : x.sol.some(s => a.includes(norm(s)));
+    const m = $('#m');
+    if (hit) return win(d);
+    tries++; f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
+    m.className = 'msg no';
+    m.textContent = x.todas ? 'Te falta alguno… necesito los tres.' : tries < 3 ? 'Mmm, no. Prueba otra vez.' : 'Frío, frío… ¿quieres una pista? Pídemela a cambio de un beso.';
+  }; }
+}
+
+function welcome(){
+  const w = document.createElement('div');
+  w.className = 'welcome';
+  w.innerHTML = `<div class="wcard" role="dialog" aria-modal="true" aria-labelledby="wt"><h2 id="wt">Estas Navidades serán un poco más especiales…</h2>
+  <p class="lead">…y un poco más digitales. Durante 24 días, este calendario te espera con una sorpresa cada día.</p>
+  <ul><li>Cada día se abre un cajón nuevo; los demás siguen cerrados hasta su fecha.</li>
+  <li>Algunos días eliges: <b>reto o acertijo</b>. Si lo consigues, ganas una pieza del puzzle.</li>
+  <li>Otros días hay recuerdos y planes navideños para los dos.</li>
+  <li>Completa el puzzle y ganarás una <b>caja sorpresa</b>.</li>
+  <li>El calendario de madera te sigue dando su chocolate de cada día, y los días sin puzzle te llevas un <b>chocolate extra</b> de la bolsa.</li></ul>
+  <p class="sign">Con todo mi cariño, Arman</p><button class="btn" id="wgo">Abrir el calendario</button></div>`;
+  document.body.appendChild(w);
+  const go = $('#wgo'); go.focus();
+  go.onclick = () => { st.welcomed = 1; save(); w.remove(); };
+}
+
+function win(d){ st.won[d] = 1; save(); day(d); burst(); }
+
+function route(){
+  const m = location.hash.match(/^#dia-(\d{1,2})$/);
+  const d = m ? +m[1] : 0;
+  if (location.hash === '#puzzle') puzzle(); else if (d >= 1 && d <= 24) day(d); else home();
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange', route);
+
+// Modo elfo: 5 toques en el título para abrirlo todo (solo para probar)
+let taps = 0, tapT;
+$('#ttl').addEventListener('click', () => {
+  taps++; clearTimeout(tapT); tapT = setTimeout(() => taps = 0, 1500);
+  if (taps >= 5) { taps = 0; elf = !elf; ss('elfo', elf ? '1' : '0'); route(); }
+});
+
+// Escena: estrellas y árboles
+const rnd = (a,b) => a + Math.random()*(b-a);
+$('#stars').innerHTML = Array.from({length:90}, () => `<circle cx="${rnd(0,1200).toFixed(0)}" cy="${rnd(0,280).toFixed(0)}" r="${rnd(.6,1.8).toFixed(1)}" fill="#fff" opacity="${rnd(.35,.95).toFixed(2)}"/>`).join('');
+const far = [40,110,380,450,520,610,680,1100,1160], near = [20,90,330,420,600,700,1110,1170];
+$('#farTrees').innerHTML = far.map((x,i) => `<use href="#pine" x="${x}" y="${250+(i%3)*10}" width="34" height="62" opacity=".75"/>`).join('');
+$('#nearTrees').innerHTML = near.map((x,i) => `<use href="#pine" x="${x}" y="${300+(i%2)*24}" width="${58+(i%3)*10}" height="${108+(i%3)*18}"/>`).join('');
+
+// Nieve
+const cv = $('#snow'), cx = cv.getContext('2d');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let flakes = [], W = 0, H = 0;
+function size(){ W = cv.width = innerWidth; H = cv.height = innerHeight; flakes = Array.from({length: Math.round(Math.min(110, W/9))}, () => ({x:rnd(0,W), y:rnd(0,H), r:rnd(1,3.2), v:rnd(.4,1.3), w:rnd(0,6.28)})); }
+function tick(){
+  cx.clearRect(0,0,W,H); cx.fillStyle = 'rgba(255,255,255,.85)';
+  for (const f of flakes) { f.y += f.v; f.w += .01; f.x += Math.sin(f.w)*.4; if (f.y > H) { f.y = -4; f.x = rnd(0,W); } cx.beginPath(); cx.arc(f.x,f.y,f.r,0,6.28); cx.fill(); }
+  requestAnimationFrame(tick);
+}
+function burst(){
+  if (reduce) return;
+  for (let i = 0; i < 60; i++) flakes.push({x:W/2+rnd(-60,60), y:H*0.45, r:rnd(2,4), v:rnd(-3,1.5), w:rnd(0,6.28), g:1});
+  setTimeout(() => { flakes = flakes.filter(f => !f.g); }, 3500);
+}
+if (!reduce) { size(); addEventListener('resize', size); tick(); }
+
+route();
+if (!st.welcomed) welcome();
+}
+</script>
+</body>
+</html>
