@@ -67,6 +67,9 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .card{background:linear-gradient(var(--bg2),#0d1c3d);border:1px solid #2a4170;border-radius:22px;padding:clamp(20px,4vw,36px);box-shadow:0 20px 50px rgba(0,0,0,.35)}
 .card h2{margin:0 0 4px;font-size:clamp(36px,6vw,52px);color:#fff4da}
 .tag{display:inline-block;padding:3px 12px;border-radius:99px;font-size:14px;font-weight:800;margin-bottom:14px}
+.t-Acertijo{background:#1f4f86;color:#d8e9ff}.opts{display:grid;gap:10px;margin-bottom:4px}
+.opt{min-height:48px;text-align:left;padding:12px 16px;border-radius:12px;border:2px solid #34508a;background:#0e1f45;color:var(--ink);font:inherit;cursor:pointer}
+.opt:hover:not(:disabled),.opt:focus-visible{border-color:var(--gold);outline:none}.opt.wrong{text-decoration:line-through;opacity:.45;cursor:default}
 .t-Elige{background:#1f4f86;color:#d8e9ff}.t-Recuerdo{background:#5a3b86;color:#efe3ff}.t-Navideño{background:#1d6150;color:#d9fff3}.t-Final{background:var(--red);color:#fff}
 .lead{font-size:clamp(18px,2.4vw,21px);margin:0 0 18px;max-width:60ch}
 .choose{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}
@@ -227,8 +230,8 @@ const DIAS = [
  {t:"Elige",reto:"Dedícame una canción de Morat: elige la que más te recuerde a nosotros, ponla y dime en una frase por qué. Ganas en cuanto empiece a sonar.",acert:"Adivina la canción de 2008 (Lady Gaga): 🃏😐",sol:["poker face"],premio:CHOC},
  {t:"Navideño",msg:"Noche de mímica estilo Party: escribimos cada uno cinco papelitos con pelis de Disney o Pixar, pelis navideñas o canciones, y los mezclamos. Por turnos, sacas uno y lo representas sin hablar; el otro tiene un minuto para adivinarlo. Quien acierte más, gana… y quien pierda, friega esta noche.",premio:CHOC},
  {t:"Elige",reto:"Te vendo los ojos y envuelves un regalo (caja, papel y cinta) mientras suena «Shape of You» de Ed Sheeran. Ganas si terminas antes de que acabe la canción.",acert:"Adivina el grupo español de los 2000: 👂 + 🎨🌻 (el pintor de los girasoles)",sol:["van gogh"],premio:CHOC},
- {t:"Navideño",msg:"Noche de peli navideña con manta. Te propongo tres; tú eliges.",premio:"Chocolate extra de la bolsa de chocolates + palomitas"},
- {t:"Elige",reto:"En la cocina te he dejado todo lo necesario (chocolate, leche, nata, canela…). Prepárame un chocolate caliente a tu estilo y ponle el nombre de una canción de Dani Martín. Ganas si me lo bebo entero.",acert:"Adivina la canción de 2003 (Beyoncé): 🤪❤️",sol:["crazy in love"],premio:CHOC},
+ {t:"Acertijo",msg:"Hoy toca test de cine, música y Navidad. Si aciertas, te llevas un chocolate extra de la bolsa.",quiz:{q:"En Love Actually, el hijastro de Liam Neeson aprende a tocar un instrumento para impresionar a la chica que le gusta. ¿Cuál?",opts:["La guitarra","La batería","El piano","El saxofón"],ok:1},premio:CHOC},
+ {t:"Elige",reto:"Voces de Disney: elige en secreto tres frases famosas de pelis de Disney o Pixar y dímelas imitando la voz del personaje. Yo tengo que adivinar de qué película es cada una; si acierto al menos dos, ganas.",acert:"Adivina la canción de 2003 (Beyoncé): 🤪❤️",sol:["crazy in love"],premio:CHOC},
  {t:"Navideño",msg:"Sábado de mercadillo navideño o de patinaje sobre hielo. Tú decides cuál.",premio:CHOC},
  {t:"Recuerdo",msg:"Hoy hay gente que te quiere con un mensaje para ti: mira los vídeos que te han grabado.",premio:CHOC},
  {t:"Elige",reto:"Adivina la canción: te pongo los 10 primeros segundos de cinco canciones (Morat, Ed Sheeran, Oques Grasses, Dani Martín…). Tienes que decir el título o el artista. Con cuatro aciertos, ganas.",acert:"Adivina nuestra peli navideña favorita: 📮✉️🎅❄️ (un cartero, un pueblo helado y un juguetero solitario)",sol:["klaus"],premio:CHOC},
@@ -350,7 +353,10 @@ function day(d){
     body = `<div class="locked"><div class="big">${n}</div><p class="lead" style="margin:8px auto">${n === 1 ? 'día' : 'días'} para abrir este cajón. Papá Noel aún está preparando lo de dentro.</p><p style="color:var(--mute)">Vuelve el ${d} de diciembre.</p></div>`;
   } else {
     st.seen[d] = 1; save();
-    if (x.t !== 'Elige') body = `<p class="lead">${esc(x.msg)}</p>${reward(d)}`;
+    if (x.t !== 'Elige') {
+      if (x.quiz && !st.won[d]) body = `<p class="lead">${esc(x.msg)}</p><div class="box">${esc(x.quiz.q)}</div><div class="opts">${x.quiz.opts.map((o,k) => `<button class="opt" data-k="${k}">${'abcd'[k]}) ${esc(o)}</button>`).join('')}</div><p class="msg" id="m" aria-live="polite"></p>`;
+      else body = `<p class="lead">${esc(x.msg)}</p>${x.quiz ? `<div class="box">${esc(x.quiz.q)}<br><b style="color:var(--gold)">${esc(x.quiz.opts[x.quiz.ok])}</b></div>` : ''}${reward(d)}`;
+    }
     else {
       const c = st.choice[d];
       if (!c) body = `<p class="lead">Hoy eliges tú. Si lo consigues, ganas una pieza del puzzle. Complétalo y ganarás una caja sorpresa. Solo puedes escoger una opción, así que piénsalo bien.</p>
@@ -366,6 +372,11 @@ function day(d){
   app.innerHTML = `<a class="back" href="#">← Todos los cajones</a><article class="card"><span class="tag t-${x.t}">${x.t === 'Elige' ? 'Reto o acertijo' : x.t}</span><h2>${d} de diciembre</h2>${body}</article>`;
   app.querySelectorAll('.pick').forEach(b => b.onclick = () => { st.choice[d] = b.dataset.c; save(); day(d); });
   const done = $('#done'); if (done) done.onclick = () => win(d);
+  app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    if (+b.dataset.k === x.quiz.ok) return win(d);
+    b.disabled = true; b.classList.add('wrong');
+    const m = $('#m'); m.className = 'msg no'; m.textContent = 'Casi… prueba con otra.';
+  });
   const f = $('#f');
   if (f) { let tries = 0; f.onsubmit = e => {
     e.preventDefault(); const a = norm($('#ans').value); if (!a) return;
