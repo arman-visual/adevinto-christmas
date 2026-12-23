@@ -237,7 +237,7 @@ const DIAS = [
  {t:"Recuerdo",msg:"Hoy hay gente que te quiere con un mensaje para ti: mira los vídeos que te han grabado.",premio:CHOC},
  {t:"Navideño",msg:"¡Día de la Lotería! Hoy tu premio es un turrón de chocolate muy especial: lleva un número. Vemos el sorteo juntos y, si tu número coincide con el Gordo… ¡hay premio!",premio:"Turrón de chocolate con tu número de la suerte"},
  {t:"Acertijo",msg:"Penúltimo día y toca poner a prueba tu oído: ¿cuánto sabes de Morat? Si aciertas, te llevas un chocolate extra de la bolsa.",quiz:{q:"¿Cuál de estas canciones de Morat es un dúo con Juanes?",opts:["«Cómo te atreves»","«Besos en guerra»","«Yo contigo, tú conmigo»","«Mi nuevo vicio»"],ok:1},premio:CHOC},
- {t:"Final",msg:"¡Feliz Nochebuena! Hoy consigues la última pieza: completa el puzzle y gana la caja sorpresa. Y para encontrar tu regalo de Navidad, empieza la búsqueda del tesoro: la primera pista está donde tomamos el café cada mañana.",premio:"La última pieza del puzzle"}
+ {t:"Elige",msg:"¡Feliz Nochebuena! Último cajón del calendario y última pieza del puzzle.",reto:"Karaoke de Nochebuena: ponemos en YouTube «All I Want for Christmas Is You» con la letra y la cantamos juntos, entera. Ganas en cuanto acabe la canción.",acert:"Adivina la película de Disney: 🧓💰👻👻👻 (un avaro y tres fantasmas en Nochebuena)",sol:["cuento de navidad","christmas carol","scrooge"],premio:CHOC}
 ];
 // ===== fin del contenido =====
 
@@ -296,9 +296,10 @@ function home(){
 
 const PUZ = DIAS.map((x,i) => x.t === 'Elige' ? i+1 : 0).filter(Boolean);
 const won = () => PUZ.filter(d => st.won[d]).length;
-const NP = PUZ.length + 1, COLS = 3, ROWS = Math.ceil(NP / COLS);
+const LAST_FREE = DIAS[23].t !== 'Elige';
+const NP = PUZ.length + (LAST_FREE ? 1 : 0), COLS = 3, ROWS = Math.ceil(NP / COLS);
 const ORDER = NP === 12 ? [0,2,9,11,3,5,6,8,1,10,7,4] : [...Array(NP).keys()];
-const unlocked = () => ORDER.slice(0, won() + (st.seen[24] ? 1 : 0));
+const unlocked = () => ORDER.slice(0, won() + (LAST_FREE && st.seen[24] ? 1 : 0));
 const PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07102a"/><stop offset=".6" stop-color="#1a3560"/><stop offset="1" stop-color="#2b5585"/></linearGradient><linearGradient id="a" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4fe3c1" stop-opacity="0"/><stop offset=".5" stop-color="#4fe3c1" stop-opacity=".6"/><stop offset="1" stop-color="#7d6bff" stop-opacity="0"/></linearGradient><radialGradient id="glow"><stop offset="0" stop-color="#ffe7a0" stop-opacity=".7"/><stop offset="1" stop-color="#ffe7a0" stop-opacity="0"/></radialGradient></defs><rect width="600" height="800" fill="url(#g)"/><path d="M-20 200 C150 90 300 260 450 150 S620 120 640 170 L640 230 C520 180 420 300 280 240 S80 230 -20 300Z" fill="url(#a)"/><g fill="#fff"><circle cx="60" cy="60" r="3"/><circle cx="520" cy="90" r="2.5"/><circle cx="300" cy="40" r="2"/><circle cx="160" cy="300" r="2"/><circle cx="470" cy="330" r="2.5"/><circle cx="40" cy="420" r="2"/><circle cx="560" cy="460" r="2"/></g><text x="300" y="130" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="60" fill="#fff4da">¡Premio bonus!</text><ellipse cx="300" cy="680" rx="330" ry="90" fill="#eef4fa"/><circle cx="300" cy="430" r="220" fill="url(#glow)"/><rect x="170" y="400" width="260" height="210" rx="10" fill="#c2342c"/><rect x="170" y="400" width="130" height="210" fill="#d8443b"/><rect x="150" y="345" width="300" height="70" rx="10" fill="#e5564c"/><rect x="280" y="345" width="40" height="265" fill="#f4c35a"/><path d="M300 345 C230 250 150 290 210 342 Z M300 345 C370 250 450 290 390 342 Z" fill="#f4c35a"/><circle cx="300" cy="340" r="16" fill="#e2ab3a"/><text x="300" y="520" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="90" fill="#fff4da">?</text><text x="300" y="730" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="64" fill="#8f211b">Caja sorpresa</text></svg>`);
 const IMG = REGALO_IMG || PLACEHOLDER;
 const paint = el => { const i = +el.dataset.i; el.style.backgroundSize = `${COLS*100}% ${ROWS*100}%`; el.style.backgroundPosition = `${(i%COLS)/(COLS-1)*100}% ${Math.floor(i/COLS)/(ROWS-1)*100}%`; };
@@ -359,7 +360,7 @@ function day(d){
     }
     else {
       const c = st.choice[d];
-      if (!c) body = `<p class="lead">Hoy eliges tú. Si lo consigues, ganas una pieza del puzzle. Complétalo y ganarás una caja sorpresa. Solo puedes escoger una opción, así que piénsalo bien.</p>
+      if (!c) body = `${x.msg ? `<p class="lead">${esc(x.msg)}</p>` : ''}<p class="lead">Hoy eliges tú. Si lo consigues, ganas una pieza del puzzle. Complétalo y ganarás una caja sorpresa. Solo puedes escoger una opción, así que piénsalo bien.</p>
         <div class="choose"><button class="pick p-reto" data-c="reto"><b>Reto</b><span>Algo que hacer, ahora o hoy</span></button>
         <button class="pick p-acert" data-c="acert"><b>Acertijo</b><span>Algo que resolver</span></button></div>`;
       else if (c === 'reto') body = `<p style="color:var(--mute);margin:0 0 6px">Has elegido el reto:</p><div class="box">${esc(x.reto)}</div>
